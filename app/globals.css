@@ -1,0 +1,137 @@
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-syne: 'Syne', sans-serif;
+  --font-dm-sans: 'DM Sans', sans-serif;
+  --font-dm-mono: 'DM Mono', monospace;
+  --bg: #0A0A0F;
+  --surface: #13131A;
+  --surface2: #1C1C27;
+  --border: #2A2A3A;
+  --accent: #7C6FFF;
+  --accent2: #4EFFA0;
+  --text: #F0F0FF;
+  --muted: #6B6B8A;
+  --danger: #FF5B6B;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-dm-sans);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+textarea:focus { outline: none; }
+
+@keyframes voicebar {
+  0%, 100% { transform: scaleY(0.4); }
+  50% { transform: scaleY(1); }
+}
+.voice-bar { animation: voicebar 0.8s ease-in-out infinite; transform-origin: bottom; }
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+.pulse-dot { animation: pulse-dot 1.5s ease-in-out infinite; }
+
+@keyframes fadein {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.msg-enter { animation: fadein 0.25s ease forwards; }
+
+/* ── Responsive layout shell ─────────────────────────────────────────── */
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 260px 1fr 300px;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  position: relative;
+  transition: grid-template-columns 0.25s ease;
+}
+
+/* Collapsed states on desktop — panels shrink to 0 width instead of
+   disappearing, giving the smooth "shift" feel like Claude's sidebar. */
+.app-shell[data-left-collapsed="true"] {
+  grid-template-columns: 0px 1fr 300px;
+}
+.app-shell[data-right-collapsed="true"] {
+  grid-template-columns: 260px 1fr 0px;
+}
+.app-shell[data-left-collapsed="true"][data-right-collapsed="true"] {
+  grid-template-columns: 0px 1fr 0px;
+}
+
+.sidebar-panel {
+  overflow: hidden;
+  transition: width 0.25s ease, margin 0.25s ease, opacity 0.2s ease;
+  min-width: 0;
+}
+
+/* Mobile / tablet: sidebars become fixed overlays that slide in, with a
+   backdrop behind them. The grid collapses to a single column. */
+@media (max-width: 900px) {
+  .app-shell {
+    grid-template-columns: 1fr !important;
+  }
+
+  .sidebar-panel {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    width: 280px;
+    max-width: 82vw;
+    z-index: 50;
+    transition: transform 0.28s ease;
+    box-shadow: 0 0 40px rgba(0,0,0,0.5);
+  }
+
+  .sidebar-panel.left {
+    left: 0;
+    transform: translateX(-100%);
+  }
+  .sidebar-panel.left[data-open="true"] {
+    transform: translateX(0);
+  }
+
+  .sidebar-panel.right {
+    right: 0;
+    transform: translateX(100%);
+  }
+  .sidebar-panel.right[data-open="true"] {
+    transform: translateX(0);
+  }
+
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 40;
+    animation: fadein-backdrop 0.2s ease;
+  }
+}
+
+@keyframes fadein-backdrop {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (min-width: 901px) {
+  .sidebar-backdrop { display: none; }
+}

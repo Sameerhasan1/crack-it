@@ -22,11 +22,14 @@
 
 html, body {
   height: 100%;
+  margin: 0;         
+  padding: 0;        
+  overflow: hidden;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-dm-sans);
   -webkit-font-smoothing: antialiased;
-  overscroll-behavior: none;
+  overscroll-behavior: none; /* Good, keep this */
 }
 
 ::-webkit-scrollbar { width: 4px; }
@@ -59,10 +62,12 @@ textarea:focus { outline: none; }
 .app-shell {
   display: grid;
   grid-template-columns: 260px 1fr 300px;
-  height: 100vh;
+  position: fixed;
+  inset: 0;
   height: 100dvh;
+  width: 100vw;
+  
   overflow: hidden;
-  position: relative;
   transition: grid-template-columns 0.25s ease;
 }
 

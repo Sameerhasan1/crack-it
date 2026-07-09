@@ -34,7 +34,7 @@ export async function streamChat(
   jdText?: string | null
 ) {
   const model = genAI.getGenerativeModel({
-    model: "gemini-2.5-flash",
+    model: "gemini-3.5-flash",
     systemInstruction: buildSystemPrompt(mode, resumeText, jdText),
   });
 
@@ -60,7 +60,7 @@ export async function analyzeResume(
   summary: string;
   jdMatch?: string;
 }> {
-  const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+  const model = genAI.getGenerativeModel({ model: "gemini-3.5-flash" });
 
   const prompt = `Analyze this resume and return ONLY valid JSON (no markdown fences) with these fields:
 {

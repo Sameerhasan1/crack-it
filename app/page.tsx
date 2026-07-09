@@ -22,6 +22,11 @@ export default function Home() {
 
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
+  // Tracks whether the user is currently at (or near) the bottom of the chat.
+  // Auto-scroll only happens when this is true, so manual scrolling up is respected
+  // even while new messages / streaming answers keep arriving.
+  const shouldAutoScrollRef = useRef(true);
 
   // Sidebar visibility. On desktop these collapse the grid column to 0.
   // On mobile/tablet (<=900px) these control a slide-in overlay instead.
@@ -46,8 +51,28 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    // Only auto-scroll if the user was already at (or near) the bottom.
+    // If they've scrolled up to read something else, leave the scroll position alone.
+    if (shouldAutoScrollRef.current) {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
   }, [messages]);
+
+  // Keeps shouldAutoScrollRef in sync with the user's actual scroll position.
+  const handleMessagesScroll = () => {
+    const el = messagesContainerRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    shouldAutoScrollRef.current = distanceFromBottom < 80;
+  };
+
+  // Starting a new turn (typing a question, tapping a suggestion, or a detected
+  // interviewer question) is an explicit intent to see the answer, so re-enable
+  // auto-scroll for that turn even if the user had scrolled away earlier.
+  const sendMessageAndScroll: typeof sendMessage = (...args) => {
+    shouldAutoScrollRef.current = true;
+    return sendMessage(...args);
+  };
 
   const handleResumeUpload = async (file: File) => {
     setIsAnalyzing(true);
@@ -91,7 +116,7 @@ export default function Home() {
   };
 
   const handleInterviewerQuestion = (text: string, speakAnswer: boolean) => {
-    sendMessage(text, speakAnswer);
+    sendMessageAndScroll(text, speakAnswer);
   };
 
   return (
@@ -134,7 +159,11 @@ export default function Home() {
           onToggleRightSidebar={() => setRightOpen((v) => !v)}
         />
 
-        <div style={{ flex: 1, overflowY: "auto", padding: "16px", display: "flex", flexDirection: "column", gap: 16 }}>
+        <div
+          ref={messagesContainerRef}
+          onScroll={handleMessagesScroll}
+          style={{ flex: 1, overflowY: "auto", padding: "16px", display: "flex", flexDirection: "column", gap: 16 }}
+        >
           {mode === "interview" && (
             <LiveInterviewMode onInterviewerQuestion={handleInterviewerQuestion} isLoading={isLoading} />
           )}
@@ -161,7 +190,7 @@ export default function Home() {
               </div>
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", marginTop: 8 }}>
                 {["Explain useEffect with cleanup", "What is the CAP theorem?", "How does async/await work?", "Difference between REST and GraphQL?"].map((prompt) => (
-                  <button key={prompt} onClick={() => sendMessage(prompt)} style={{
+                  <button key={prompt} onClick={() => sendMessageAndScroll(prompt)} style={{
                     background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 20,
                     padding: "7px 14px", cursor: "pointer", fontSize: 12, color: "var(--muted)",
                     fontFamily: "DM Sans, sans-serif",
@@ -179,7 +208,7 @@ export default function Home() {
           <div ref={messagesEndRef} />
         </div>
 
-        <ChatInput onSend={sendMessage} isLoading={isLoading} onStop={stopGeneration} />
+        <ChatInput onSend={sendMessageAndScroll} isLoading={isLoading} onStop={stopGeneration} />
       </main>
 
       {/* Right transcript panel */}
